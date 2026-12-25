@@ -49,7 +49,7 @@ test_{{ platform.name }}_{{ editor.version }}_{{ module_support.name }}:
     - uvx --python 3.12 --index-url https://artifactory.prd.it.unity3d.com/artifactory/api/pypi/pypi/simple --from unity-downloader-cli unity-downloader-cli -u {{ editor.version }} -c editor {{ module_support.install_command }} --wait
     - {{ platform.utr_download }} 
     - {{ platform.utr_chmod }} 
-    - {{ platform.utr_cmd }}  --suite=editor --editor-location=.Editor --testproject="UnityProject" --artifacts_path=upm-ci~/test-results/editor-android/
+    - {{ platform.utr_cmd }}  --suite=editor --editor-location=.Editor --testproject="UnityProject" --extra-editor-arg="-buildTarget" --extra-editor-arg="Android" --timeout=1800 --editortimeout=1800 --artifacts_path=upm-ci~/test-results/editor-android/
   artifacts:
     {{ platform.name }}_{{ editor.version }}_{{ module_support.name }}_logs:
       paths:

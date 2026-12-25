@@ -100,7 +100,12 @@ namespace UAAL.EditorTests
 
         internal static BuildProjectResult BuildGradleProject(string workingDirectory)
         {
-            var java = "FIXIT";//Path.Combine(UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath, "bin", "java");
+#if UNITY_ANDROID
+            var java = Path.Combine(UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath, "bin", "java");
+#else
+            Assert.Ignore("Requires Android as the active build target, so that UnityEditor.Android is compiled in.");
+            var java = string.Empty;
+#endif
             var gradleLauncherJarPath = GetGradleLauncherJar(Path.Combine(BuildPipeline.GetPlaybackEngineDirectory(BuildTarget.Android, BuildOptions.None), "Tools"));
             if (Application.platform == RuntimePlatform.WindowsEditor)
                 java += ".exe";
@@ -110,15 +115,14 @@ namespace UAAL.EditorTests
             var gradleTask = "assembleDebug";
             Log($"Gradle Task: {gradleTask}");
 
-            var gradleFilePath = Path.Combine(workingDirectory, "build.gradle");
             var args = string.Join(" ",
                 new[]
                 {
                 "-classpath",
                 $"\"{gradleLauncherJarPath}\"",
                 "org.gradle.launcher.GradleMain",
-                "-b",
-                $"\"{gradleFilePath}\"",
+                "-p",
+                $"\"{workingDirectory}\"",
                 "--no-daemon"
                 });
 
