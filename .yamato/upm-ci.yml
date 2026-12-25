@@ -1,6 +1,7 @@
 test_editors:
   - version: 6000.0
   - version: 6000.3
+  - version: 6000.7
 test_platforms:
   - name: win
     type: Unity::VM
@@ -44,8 +45,8 @@ test_{{ platform.name }}_{{ editor.version }}_{{ module_support.name }}:
     flavor: {{ platform.flavor}}
   commands:
     - npm install upm-ci-utils@stable -g --registry https://artifactory.prd.cds.internal.unity3d.com/artifactory/api/npm/upm-npm
-    - pip install unity-downloader-cli --index-url https://artifactory.prd.it.unity3d.com/artifactory/api/pypi/pypi/simple --upgrade
-    - unity-downloader-cli -u {{ editor.version }} -c editor {{ module_support.install_command }} --wait
+    - pip install uv --index-url https://artifactory.prd.it.unity3d.com/artifactory/api/pypi/pypi/simple
+    - uvx --python 3.12 --index-url https://artifactory.prd.it.unity3d.com/artifactory/api/pypi/pypi/simple --from unity-downloader-cli unity-downloader-cli -u {{ editor.version }} -c editor {{ module_support.install_command }} --wait
     - {{ platform.utr_download }} 
     - {{ platform.utr_chmod }} 
     - {{ platform.utr_cmd }}  --suite=editor --editor-location=.Editor --testproject="UnityProject" --artifacts_path=upm-ci~/test-results/editor-android/
