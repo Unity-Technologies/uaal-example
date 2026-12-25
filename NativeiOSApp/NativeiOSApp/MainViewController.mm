@@ -165,15 +165,8 @@ NSDictionary* appLaunchOpts;
 {
     hostDelegate = self;
     appLaunchOpts = launchOptions;
-    
-    self.window = [[UIWindow alloc] initWithFrame: [UIScreen mainScreen].bounds];
-    self.window.backgroundColor = [UIColor redColor];
-    //ViewController *viewcontroller = [[ViewController alloc] initWithNibName:nil Bundle:nil];
-    self.viewController = [[MyViewController alloc] init];
-    self.navVC = [[UINavigationController alloc] initWithRootViewController: self.viewController];
-    self.window.rootViewController = self.navVC;
-    [self.window makeKeyAndVisible];
-    
+
+    // The host window is created in SceneDelegate, once UIKit connects the window scene
     return YES;
 }
 
@@ -276,11 +269,36 @@ NSDictionary* appLaunchOpts;
     [self showHostMainWindow:@""];
 }
 
-- (void)applicationWillResignActive:(UIApplication *)application { [[[self ufw] appController] applicationWillResignActive: application]; }
-- (void)applicationDidEnterBackground:(UIApplication *)application { [[[self ufw] appController] applicationDidEnterBackground: application]; }
-- (void)applicationWillEnterForeground:(UIApplication *)application { [[[self ufw] appController] applicationWillEnterForeground: application]; }
-- (void)applicationDidBecomeActive:(UIApplication *)application { [[[self ufw] appController] applicationDidBecomeActive: application]; }
-- (void)applicationWillTerminate:(UIApplication *)application { [[[self ufw] appController] applicationWillTerminate: application]; }
+@end
+
+// Apps built with the latest SDKs must adopt the UIScene life cycle: Info.plist names this class in UIApplicationSceneManifest.
+// When Unity is started with runEmbeddedWithArgc, it creates its own window in the active window scene.
+@interface SceneDelegate : UIResponder<UIWindowSceneDelegate>
+@property (strong, nonatomic) UIWindow *window;
+@end
+
+@implementation SceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions
+{
+    if (![scene isKindOfClass: [UIWindowScene class]])
+        return;
+
+    self.window = [[UIWindow alloc] initWithWindowScene: (UIWindowScene*)scene];
+    self.window.backgroundColor = [UIColor redColor];
+    hostDelegate.viewController = [[MyViewController alloc] init];
+    hostDelegate.navVC = [[UINavigationController alloc] initWithRootViewController: hostDelegate.viewController];
+    self.window.rootViewController = hostDelegate.navVC;
+    hostDelegate.window = self.window;
+    [self.window makeKeyAndVisible];
+}
+
+// With the UIScene life cycle UIKit no longer calls the application-level callbacks, so scene events are forwarded to Unity.
+// runEmbeddedWithArgc delivers the initial foreground and active events itself; before that and after unload/quit ufw is nil.
+- (void)sceneWillResignActive:(UIScene *)scene { [[[hostDelegate ufw] appController] applicationWillResignActive: [UIApplication sharedApplication]]; }
+- (void)sceneDidEnterBackground:(UIScene *)scene { [[[hostDelegate ufw] appController] applicationDidEnterBackground: [UIApplication sharedApplication]]; }
+- (void)sceneWillEnterForeground:(UIScene *)scene { [[[hostDelegate ufw] appController] applicationWillEnterForeground: [UIApplication sharedApplication]]; }
+- (void)sceneDidBecomeActive:(UIScene *)scene { [[[hostDelegate ufw] appController] applicationDidBecomeActive: [UIApplication sharedApplication]]; }
 
 @end
 
